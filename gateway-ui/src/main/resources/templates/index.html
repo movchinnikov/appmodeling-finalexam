@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: html}">
+<head>
+    <title>Hospital Management System</title>
+</head>
+<body th:fragment="content">
+    <div class="card">
+        <h1>Welcome to HMS Portal</h1>
+        <p>Your comprehensive hospital management solution.</p>
+    </div>
+    
+    <div class="grid">
+        <div class="card" th:if="${userRole == 'ADMIN' or userRole == 'DOCTOR'}">
+             <h2>Patients</h2>
+             <p>Manage patient records, medical history, and personal details.</p>
+             <a href="/patients" class="btn">View Patients</a>
+        </div>
+        <div class="card">
+             <h2>Doctors</h2>
+             <p>Oversee hospital staff, specializations, and availability.</p>
+             <a href="/doctors" class="btn">View Doctors</a>
+        </div>
+        <div class="card" th:if="${isLoggedIn}">
+             <h2>Appointments</h2>
+             <p>Coordinate schedules and book patient visits efficiently.</p>
+             <a href="/appointments" class="btn">View Appointments</a>
+        </div>
+    </div>
+</body>
+</html>

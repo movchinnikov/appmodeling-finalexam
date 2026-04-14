@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: html}">
+<head>
+    <title>Appointments - HMS</title>
+</head>
+<body th:fragment="content">
+    <div class="card" th:if="${isLoggedIn}">
+        <h2>Schedule Appointment</h2>
+        <form id="appointmentForm" onsubmit="createAppointment(event)">
+            <input type="text" id="appointmentNumber" placeholder="Appointment Number" required>
+            <input type="text" id="appointmentType" placeholder="Type (e.g. Consultation)">
+            <input type="date" id="appointmentDate" required>
+            <input type="number" id="appointmentDoctorId" placeholder="Doctor ID" required>
+            <input type="number" id="appointmentPatientId" placeholder="Patient ID">
+            <textarea id="appointmentDescription" placeholder="Description"></textarea>
+            <button type="submit" class="btn">Book Appointment</button>
+        </form>
+    </div>
+
+    <!-- List for ADMIN and DOCTOR only per user request -->
+    <div class="card" th:if="${userRole == 'ADMIN' or userRole == 'DOCTOR'}">
+        <h3>Upcoming Appointments</h3>
+        <div id="appointmentList">To be loaded from Scheduling Service API via gateway...</div>
+    </div>
+
+    <div class="card" th:if="${userRole == 'PATIENT' or userRole == 'GUEST'}">
+        <p>Your current active appointments will be shown here (Feature in development).</p>
+    </div>
+</body>
+</html>

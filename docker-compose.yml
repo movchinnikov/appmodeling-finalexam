@@ -1,0 +1,140 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hms-postgres
+    environment:
+      POSTGRES_USER: hms_user
+      POSTGRES_PASSWORD: hms_password
+      POSTGRES_MULTIPLE_DATABASES: identity_db,clinical_db,scheduling_db
+    ports:
+      - "15432:5432"
+    volumes:
+      - ./postgres-init:/docker-entrypoint-initdb.d
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - hms-network
+    healthcheck:
+      test: ["CMD-SHELL", "psql -U hms_user -d scheduling_db -c '\\q' || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  kafka:
+    image: apache/kafka:3.7.0
+    container_name: hms-kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093,EXTERNAL://0.0.0.0:19092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:19092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    ports:
+      - "19092:19092"
+    networks:
+      - hms-network
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redpanda-console:
+    image: docker.redpanda.com/redpandadata/console:latest
+    container_name: hms-redpanda-console
+    ports:
+      - "19084:8080"
+    environment:
+      KAFKA_BROKERS: kafka:9092
+    depends_on:
+      - kafka
+    networks:
+      - hms-network
+
+  identity-service:
+    build:
+      context: .
+      dockerfile: ./identity-service/Dockerfile
+    container_name: hms-identity
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/identity_db
+      - SPRING_DATASOURCE_USERNAME=hms_user
+      - SPRING_DATASOURCE_PASSWORD=hms_password
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+    ports:
+      - "19081:19081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    networks:
+      - hms-network
+
+  clinical-service:
+    build:
+      context: .
+      dockerfile: ./clinical-service/Dockerfile
+    container_name: hms-clinical
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/clinical_db
+      - SPRING_DATASOURCE_USERNAME=hms_user
+      - SPRING_DATASOURCE_PASSWORD=hms_password
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+    ports:
+      - "19082:19082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    networks:
+      - hms-network
+
+  scheduling-service:
+    build:
+      context: .
+      dockerfile: ./scheduling-service/Dockerfile
+    container_name: hms-scheduling
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/scheduling_db
+      - SPRING_DATASOURCE_USERNAME=hms_user
+      - SPRING_DATASOURCE_PASSWORD=hms_password
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+    ports:
+      - "19083:19083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    networks:
+      - hms-network
+
+  gateway-ui:
+    build:
+      context: .
+      dockerfile: ./gateway-ui/Dockerfile
+    container_name: hms-gateway
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    ports:
+      - "19080:19080"
+    depends_on:
+      - identity-service
+      - clinical-service
+      - scheduling-service
+    networks:
+      - hms-network
+
+networks:
+  hms-network:
+    driver: bridge
+
+volumes:
+  postgres_data:

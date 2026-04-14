@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: html}">
+<head>
+    <title>Patients - HMS</title>
+</head>
+<body th:fragment="content">
+    <!-- Form only for ADMIN -->
+    <div class="card" th:if="${userRole == 'ADMIN'}">
+        <h2>Patient Management</h2>
+        <form id="patientForm" onsubmit="createPatient(event)">
+            <input type="text" id="patientName" placeholder="Patient Name" required>
+            <input type="text" id="patientMobile" placeholder="Mobile Number">
+            <input type="email" id="patientEmail" placeholder="Email Address">
+            <input type="text" id="patientAddress" placeholder="Home Address">
+            <button type="submit" class="btn">Add Patient</button>
+        </form>
+    </div>
+
+    <!-- List for ADMIN and DOCTOR -->
+    <div class="card" th:if="${userRole == 'ADMIN' or userRole == 'DOCTOR'}">
+        <h3>Patient List</h3>
+        <div id="patientList">Loading...</div>
+    </div>
+
+    <!-- Message for Patients -->
+    <div class="card" th:if="${userRole == 'PATIENT' or userRole == 'GUEST'}">
+        <p>Access restricted: Only administrative and medical staff can view the patient registry.</p>
+    </div>
+</body>
+</html>

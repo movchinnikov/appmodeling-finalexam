@@ -1,0 +1,27 @@
+server:
+  port: 19082
+
+spring:
+  application:
+    name: clinical-service
+  datasource:
+    url: jdbc:postgresql://localhost:15432/clinical_db
+    username: hms_user
+    password: hms_password
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  kafka:
+    bootstrap-servers: localhost:19092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

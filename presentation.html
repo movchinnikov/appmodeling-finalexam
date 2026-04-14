@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management System Architecture Presentation</title>
+    <style>
+        body {
+            /* White background behind slides */
+            background-color: #f5f5f5;
+            font-family: 'Consolas', 'Courier New', monospace, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2em;
+        }
+
+        .slide {
+            /* Black background for the slides themselves */
+            background-color: #1e1e1e;
+            /* Nice distinct drop shadow on the white background */
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4), 0 6px 6px rgba(0, 0, 0, 0.3);
+            width: 800px;
+            height: 600px;
+            margin-bottom: 3em;
+            padding: 3em;
+            box-sizing: border-box;
+            border-radius: 8px;
+            /* Softer green border */
+            border: 1px solid #4caf50;
+            position: relative;
+            page-break-after: always;
+        }
+
+        h1 {
+            /* Softer green for h1 */
+            color: #4caf50;
+            border-bottom: 2px solid #2e7d32;
+            padding-bottom: 0.5em;
+        }
+
+        h2 {
+            /* Softer secondary green for h2 */
+            color: #81c784;
+        }
+
+        ul {
+            font-size: 1.2em;
+            line-height: 1.8;
+            color: #cccccc;
+        }
+        
+        li strong {
+            /* Softer green for strong text */
+            color: #4caf50;
+        }
+
+        .footer {
+            position: absolute;
+            bottom: 2em;
+            right: 3em;
+            font-size: 0.9em;
+            color: #388e3c;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Slide 1 -->
+    <div class="slide">
+        <h1 style="text-align: center; margin-top: 20%; border: none;">Hospital Management System</h1>
+        <h2 style="text-align: center;">Final Project</h2>
+        <h2 style="text-align: center; margin-top: 20px; font-weight: normal;">Ovchinnikov Maksim (n01707310)</h2>
+        <div class="footer">Slide 1</div>
+    </div>
+
+    <!-- Slide 2 -->
+    <div class="slide">
+        <h1>Overview</h1>
+        <ul>
+            <li>Original schema was a tight coupling of domains.</li>
+            <li>We decomposed it into <strong>three distinct microservices</strong>:
+                <ul>
+                    <li>Identity Service (Users, Roles, Permissions)</li>
+                    <li>Clinical Service (Patients, Doctors, Hospitals, Medicines)</li>
+                    <li>Scheduling Service (Appointments)</li>
+                </ul>
+            </li>
+            <li>Added a Thymeleaf-based UI Gateway to unify the user experience.</li>
+        </ul>
+        <div class="footer">Slide 2</div>
+    </div>
+
+    <!-- Slide 3 -->
+    <div class="slide">
+        <h1>Technology Stack</h1>
+        <ul>
+            <li><strong>Java 21 & Spring Boot 3</strong></li>
+            <li><strong>Functional Java:</strong> Vavr (Try, Either patterns) & Lombok</li>
+            <li><strong>Communication:</strong> Apache Kafka (Event-driven asynchronous messaging)</li>
+            <li><strong>Database:</strong> PostgreSQL (Isolated schemas per service)</li>
+            <li><strong>Containerization:</strong> Docker & Docker Compose with entirely custom ports</li>
+        </ul>
+        <div class="footer">Slide 3</div>
+    </div>
+
+    <!-- Slide 4 -->
+    <div class="slide">
+        <h1>The Outbox Pattern</h1>
+        <ul>
+            <li>Solves the dual-write problem (Database + Kafka).</li>
+            <li>When Clinical Service creates a Patient, it writes the event to a local <code>outbox_messages</code> table in the <strong>same transaction</strong>.</li>
+            <li>A scheduled polling job reads the table and forwards the messages to Kafka, deleting them upon success.</li>
+            <li>Guarantees at-least-once delivery to the Scheduling Service.</li>
+        </ul>
+        <div class="footer">Slide 4</div>
+    </div>
+
+    <!-- Slide 5 -->
+    <div class="slide">
+        <h1>User Interface Strategy</h1>
+        <ul>
+            <li>Implemented a <strong>Gateway & UI</strong> service using Spring Cloud Gateway MVC.</li>
+            <li>Templates rendered server-side via Thymeleaf.</li>
+            <li>Fully responsive dark theme.</li>
+            <li>API calls fetch data dynamically bridging backend processing with user views.</li>
+            <li>Strict professional tone (no emojis).</li>
+        </ul>
+        <div class="footer">Slide 5</div>
+    </div>
+
+    <!-- Slide 6: Component Diagram -->
+    <div class="slide">
+        <h1 style="text-align: center;">Component Architecture</h1>
+        <div style="text-align: center; background-color: #ffffff; padding: 10px; border-radius: 8px;">
+            <img src="arch/components.png" alt="Component Diagram" style="max-width: 100%; max-height: 400px; display: block; margin: auto;">
+        </div>
+        <div class="footer">Slide 6</div>
+    </div>
+
+    <!-- Slide 7: Sequence Diagram -->
+    <div class="slide">
+        <h1 style="text-align: center;">Outbox Pattern Sequence</h1>
+        <div style="text-align: center; background-color: #ffffff; padding: 10px; border-radius: 8px;">
+            <img src="arch/sequence.png" alt="Sequence Diagram" style="max-width: 100%; max-height: 400px; display: block; margin: auto;">
+        </div>
+        <div class="footer">Slide 7</div>
+    </div>
+
+    <!-- Slide 8: Clarifications -->
+    <div class="slide">
+        <h1>Key Architectural Decisions</h1>
+        <ul>
+            <li><strong>Microservice Isolation:</strong> Each service acts autonomously. If the Identity service goes down, existing ongoing clinical sessions theoretically remain isolated reducing blast radius.</li>
+            <li><strong>Saga/Event Choreography:</strong> The system favors asynchronous events over synchronous REST calls for updating linked entities. For instance, when a doctor is added, the scheduling module is notified immediately without locking patient insertion threads.</li>
+            <li><strong>Independent Database Schemas:</strong> A single Postgres image was optimally utilized by routing to dynamically separated databases (identity_db, clinical_db, scheduling_db) inside the initialization scripts.</li>
+        </ul>
+        <div class="footer">Slide 8</div>
+    </div>
+
+    <!-- Slide 9: DevOps Focus -->
+    <div class="slide">
+        <h1>DevOps & Port Configurations</h1>
+        <ul>
+            <li>Common port conflicts were avoided using fully customized routing.</li>
+            <li><strong>Security/Gateway Hub:</strong> Traffic routes strictly through `localhost:19080`. Users do not hit backend services directly!</li>
+            <li><strong>Dependency Isolation:</strong> Embedded Flyway migrations ensure that when a container boots, its database matches the codebase version dynamically before turning accepting traffic.</li>
+        </ul>
+        <div class="footer">Slide 9</div>
+    <!-- Slide 10: Security Additions -->
+    <div class="slide">
+        <h1>Stateless Security Hub</h1>
+        <ul>
+            <li><strong>Identity Management:</strong> Spring Security added for rigorous JWT generation and validation, alongside BCrypt password encryption.</li>
+            <li><strong>Decentralized Cookies:</strong> The Gateway authenticates the user over <code>/login</code> and seamlessly binds the token to an Http-Only cookie preventing XSS attacks.</li>
+            <li><strong>Gateway Interception:</strong> A custom <code>JwtCookieToHeaderFilter</code> pulls the browser cookie and maps it seamlessly into the <code>Authorization: Bearer</code> header for backend parsing inside clinical/scheduling systems!</li>
+        </ul>
+        <div class="footer">Slide 10</div>
+    </div>
+
+</body>
+</html>

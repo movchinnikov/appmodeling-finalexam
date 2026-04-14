@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: html}">
+<head>
+    <title>Register - Hospital Management System</title>
+</head>
+<body th:fragment="content">
+    <div class="card" style="max-width: 400px; margin: 40px auto; text-align: center;">
+        <h2>Create an Account</h2>
+        <p style="margin-bottom: 20px;">Join the hospital portal</p>
+        
+        <form th:action="@{/register}" method="post" style="display: flex; flex-direction: column; gap: 15px; text-align: left;">
+            <div th:if="${error}" style="color: #ff6b6b; font-size: 14px; text-align: center; margin-bottom: 10px;" th:text="${error}">
+            </div>
+            
+            <div>
+                <label for="username" style="display: block; margin-bottom: 5px; color: #a1a1aa;">Username</label>
+                <input type="text" id="username" name="username" required 
+                       style="width: 100%; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff; box-sizing: border-box;">
+            </div>
+            
+            <div>
+                <label for="password" style="display: block; margin-bottom: 5px; color: #a1a1aa;">Password</label>
+                <input type="password" id="password" name="password" required 
+                       style="width: 100%; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff; box-sizing: border-box;">
+            </div>
+
+            <div>
+                <label for="role" style="display: block; margin-bottom: 5px; color: #a1a1aa;">Role</label>
+                <select id="role" name="role" required 
+                        style="width: 100%; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff; box-sizing: border-box; appearance: auto;">
+                    <option value="PATIENT" style="background: #18181b; color:#fff;">Patient</option>
+                    <option value="DOCTOR" style="background: #18181b; color:#fff;">Doctor</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn" style="width: 100%; display: block; text-align: center;">Sign Up</button>
+        </form>
+        
+        <div style="margin-top: 20px; font-size: 14px; color: #a1a1aa;">
+            <p>Already have an account? <a href="/login" style="color: #10b981; text-decoration: none;">Login here</a></p>
+        </div>
+    </div>
+</body>
+</html>

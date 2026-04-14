@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: html}">
+<head>
+    <title>Error - HMS</title>
+</head>
+<body th:fragment="content">
+    <div class="card" style="text-align: center; border-top: 4px solid #ff6b6b;">
+        <h2 style="color: #ff6b6b;">Oops! Something went wrong</h2>
+        <p th:text="${error}" style="margin: 20px 0; color: #a1a1aa;">The requested service is currently unavailable.</p>
+        <a href="/" class="btn">Back to Home</a>
+    </div>
+</body>
+</html>
