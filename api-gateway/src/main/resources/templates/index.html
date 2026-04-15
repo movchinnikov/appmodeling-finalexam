@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Hospital — Doctors</title>
+    <link rel="stylesheet" th:href="@{/css/apple.css}"/>
+</head>
+<body>
+<div class="shell">
+    <nav class="topnav">
+        <div class="brand">Hospital</div>
+        <div class="nav-actions">
+            <a href="/graphiql" target="_blank">GraphQL</a>
+            <span sec:authorize="isAnonymous()">
+                <a href="/login">Sign in</a>
+                ·
+                <a href="/register">Register</a>
+            </span>
+            <span sec:authorize="hasRole('ADMIN')"><a href="/admin">Admin</a></span>
+            <span sec:authorize="hasRole('DOCTOR')"><a href="/doctor">Doctor</a></span>
+            <span sec:authorize="hasRole('PATIENT')"><a href="/patient">Patient</a></span>
+            <span sec:authorize="isAuthenticated()"><a href="/logout">Sign out</a></span>
+        </div>
+    </nav>
+    <header class="hero">
+        <h1>Find a doctor</h1>
+        <p>Guests can browse our clinical team. Sign in for appointments.</p>
+    </header>
+    <section class="card-grid">
+        <article class="card" th:each="d : ${doctors}">
+            <div class="pill" th:text="${d.specialization}">Spec</div>
+            <h3 th:text="${d.name}">Name</h3>
+            <p class="muted" th:text="${d.hospitalName}">Hospital</p>
+            <p th:text="${d.description}">Description</p>
+        </article>
+    </section>
+</div>
+</body>
+</html>

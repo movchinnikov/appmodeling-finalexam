@@ -1,0 +1,32 @@
+type Doctor {
+    id: ID!
+    name: String!
+    specialization: String!
+    description: String
+    hospitalName: String!
+}
+
+type Procedure {
+    id: ID!
+    name: String!
+    type: String
+    cost: String
+    description: String
+}
+
+type Appointment {
+    id: ID!
+    number: String!
+    type: String!
+    appointmentDate: String!
+    description: String
+    patientId: ID!
+    doctorId: ID!
+    procedureId: ID
+}
+
+type Query {
+    publicDoctors: [Doctor!]!
+    publicProcedures: [Procedure!]!
+    myAppointments: [Appointment!]!
+}

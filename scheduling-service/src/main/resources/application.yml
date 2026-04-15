@@ -1,32 +1,45 @@
 server:
-  port: 19083
+  port: ${SERVER_PORT:9083}
 
 spring:
   application:
     name: scheduling-service
   datasource:
-    url: jdbc:postgresql://localhost:15432/scheduling_db
-    username: hms_user
-    password: hms_password
-    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:35432}/${DB_NAME:scheduling_db}
+    username: ${DB_USER:hospital}
+    password: ${DB_PASSWORD:hospital}
   jpa:
     hibernate:
       ddl-auto: validate
-    show-sql: true
+    open-in-view: false
     properties:
       hibernate:
-        format_sql: true
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
   kafka:
-    bootstrap-servers: localhost:19092
-    consumer:
-      group-id: scheduling-group
-      auto-offset-reset: earliest
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:39192}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      group-id: scheduling-service
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+      properties:
+        spring.json.trusted.packages: "*"
 
-springdoc:
-  swagger-ui:
-    path: /swagger-ui.html
+app:
+  jwt:
+    secret: ${JWT_SECRET:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+  clinical:
+    base-url: ${CLINICAL_BASE_URL:http://localhost:9082}
+  outbox:
+    publish-delay-ms: 500
+
+logging:
+  level:
+    com.hospital: INFO

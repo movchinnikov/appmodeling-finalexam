@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>New doctor</title>
+    <link rel="stylesheet" th:href="@{/css/apple.css}"/>
+</head>
+<body>
+<div class="shell">
+    <nav class="topnav">
+        <div class="brand"><a href="/admin">Admin</a></div>
+        <div class="nav-actions"><a href="/logout">Sign out</a></div>
+    </nav>
+    <div class="panel" style="max-width:640px;">
+        <h1 style="margin-top:0;font-size:26px;">Create doctor</h1>
+        <div class="alert" th:if="${error}" th:text="${error}"></div>
+        <form method="post" th:action="@{/admin/doctors}">
+            <label for="name">Display name</label>
+            <input id="name" name="name" type="text" required/>
+            <label for="email">Email (login)</label>
+            <input id="email" name="email" type="email" required/>
+            <label for="hospitalId">Hospital</label>
+            <select id="hospitalId" name="hospitalId" required>
+                <option value="" disabled selected>Select hospital</option>
+                <option th:each="h : ${hospitals}" th:value="${h.id}" th:text="${h.name}">Hospital</option>
+            </select>
+            <label for="mobile">Mobile</label>
+            <input id="mobile" name="mobile" type="text"/>
+            <label for="specialization">Specialization</label>
+            <input id="specialization" name="specialization" type="text" required/>
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="4"></textarea>
+            <button class="btn" type="submit">Create IAM user + doctor profile</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

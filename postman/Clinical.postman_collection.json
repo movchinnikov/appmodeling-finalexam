@@ -1,0 +1,138 @@
+{
+  "info": {
+    "name": "Hospital — Clinical Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:9082" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Public (no auth)",
+      "item": [
+        {
+          "name": "Public doctors",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/public/doctors"
+          }
+        },
+        {
+          "name": "Public hospitals",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/public/hospitals"
+          }
+        },
+        {
+          "name": "Public procedures",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/public/procedures"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hospitals",
+      "item": [
+        {
+          "name": "List hospitals",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/hospitals"
+          }
+        },
+        {
+          "name": "Create hospital",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Riverside Clinic\",\n  \"type\": \"Clinic\",\n  \"description\": \"Outpatient\",\n  \"place\": \"Toronto\",\n  \"address\": \"200 River Rd\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/hospitals"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Doctors",
+      "item": [
+        {
+          "name": "List doctors",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/doctors"
+          }
+        },
+        {
+          "name": "Doctor by IAM user",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/doctors/by-iam/00000000-0000-0000-0000-000000000000"
+          }
+        },
+        {
+          "name": "Create doctor (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hospitalId\": \"11111111-1111-1111-1111-111111111111\",\n  \"iamUserId\": null,\n  \"name\": \"Dr. Example\",\n  \"mobile\": \"416-555-0199\",\n  \"email\": \"example.doctor@example.com\",\n  \"specialization\": \"Neurology\",\n  \"description\": \"Headaches and EEG.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/doctors"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Procedures",
+      "item": [
+        {
+          "name": "List procedures",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/procedures"
+          }
+        },
+        {
+          "name": "Create procedure",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"MRI\",\n  \"type\": \"Imaging\",\n  \"cost\": \"900\",\n  \"description\": \"Magnetic resonance imaging\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/procedures"
+          }
+        }
+      ]
+    }
+  ]
+}

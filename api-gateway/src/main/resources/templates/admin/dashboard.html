@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Admin</title>
+    <link rel="stylesheet" th:href="@{/css/apple.css}"/>
+</head>
+<body>
+<div class="shell">
+    <nav class="topnav">
+        <div class="brand"><a href="/">Hospital</a></div>
+        <div class="nav-actions"><a href="/logout">Sign out</a></div>
+    </nav>
+    <div class="card" style="max-width:560px;margin:0 auto;">
+        <h2 style="margin-top:0;">Administration</h2>
+        <p class="muted">Provision doctor accounts and review the platform.</p>
+        <p><a class="btn" th:href="@{/admin/doctors/new}">Create doctor</a></p>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+server:
+  port: ${SERVER_PORT:9080}
+
+spring:
+  application:
+    name: api-gateway
+  thymeleaf:
+    cache: false
+  graphql:
+    graphiql:
+      enabled: true
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+  cookie:
+    name: hospital_token
+    max-age-seconds: 43200
+  services:
+    iam-url: ${IAM_BASE_URL:http://localhost:9081}
+    clinical-url: ${CLINICAL_BASE_URL:http://localhost:9082}
+    scheduling-url: ${SCHEDULING_BASE_URL:http://localhost:9083}
+
+logging:
+  level:
+    com.hospital: INFO

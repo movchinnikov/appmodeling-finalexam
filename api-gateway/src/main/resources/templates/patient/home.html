@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Patient</title>
+    <link rel="stylesheet" th:href="@{/css/apple.css}"/>
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/airbnb.css"/>
+</head>
+<body>
+<div class="shell">
+    <nav class="topnav">
+        <div class="brand"><a href="/">Hospital</a></div>
+        <div class="nav-actions"><a href="/logout">Sign out</a></div>
+    </nav>
+    <div class="alert" th:if="${error}" th:text="${error}"></div>
+    <div class="card" style="margin-bottom:20px;">
+        <h2 style="margin-top:0;">Your profile</h2>
+        <p class="muted" th:if="${patient}">
+            <span th:text="${patient.name}">name</span> ·
+            <span th:text="${patient.email}">email</span>
+        </p>
+        <p class="muted" th:unless="${patient}">Profile is being provisioned after registration. Refresh shortly.</p>
+    </div>
+    <div class="card" style="margin-bottom:20px;">
+        <h2 style="margin-top:0;">Book appointment</h2>
+        <form method="post" th:action="@{/patient/appointments}">
+            <label for="doctorId">Doctor</label>
+            <select id="doctorId" name="doctorId" required>
+                <option value="" disabled selected>Search doctors…</option>
+                <option th:each="d : ${doctors}" th:value="${d.id}"
+                        th:text="${d.name + ' — ' + d.specialization}">Doctor</option>
+            </select>
+            <label for="procedureId">Procedure (optional)</label>
+            <select id="procedureId" name="procedureId">
+                <option value="">—</option>
+                <option th:each="p : ${procedures}" th:value="${p.id}"
+                        th:text="${p.name}">Procedure</option>
+            </select>
+            <label for="type">Visit type</label>
+            <input id="type" name="type" type="text" required placeholder="Follow-up"/>
+            <label for="appointmentDate">When (UTC, ISO-8601)</label>
+            <input id="appointmentDate" name="appointmentDate" type="text" required
+                   placeholder="2026-06-01T15:00:00Z"/>
+            <label for="description">Notes</label>
+            <textarea id="description" name="description" rows="3"></textarea>
+            <button class="btn" type="submit">Schedule</button>
+        </form>
+    </div>
+    <div class="card">
+        <h2 style="margin-top:0;">Your appointments</h2>
+        <table th:if="${appointments != null and !appointments.isEmpty()}">
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>When (UTC)</th>
+                <th>Type</th>
+                <th>Doctor</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="a : ${appointments}">
+                <td th:text="${a.number}"></td>
+                <td th:text="${a.appointmentDate}"></td>
+                <td th:text="${a.type}"></td>
+                <td th:text="${a.doctorId}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="muted" th:if="${appointments == null or appointments.isEmpty()}">No appointments yet.</p>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', () => {
+        new TomSelect('#doctorId', {create: false, sortField: {field: 'text', direction: 'asc'}});
+        new TomSelect('#procedureId', {create: false});
+        flatpickr('#appointmentDate', {
+            enableTime: true,
+            time_24hr: true,
+            enableSeconds: true,
+            dateFormat: 'Z',
+            altInput: true,
+            altFormat: 'M j, Y H:i \\UTC',
+            onReady: function (selectedDates, dateStr, instance) {
+                if (!instance.input.value) {
+                    instance.input.value = '';
+                }
+            }
+        });
+    });
+</script>
+</body>
+</html>
