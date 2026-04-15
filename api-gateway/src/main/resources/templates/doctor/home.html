@@ -49,18 +49,18 @@
         <table th:if="${appointments != null and !appointments.isEmpty()}">
             <thead>
             <tr>
-                <th>#</th>
                 <th>When</th>
                 <th>Type</th>
                 <th>Patient</th>
+                <th>Doctor</th>
             </tr>
             </thead>
             <tbody>
             <tr th:each="a : ${appointments}">
-                <td th:text="${a.number}"></td>
                 <td th:text="${a.appointmentDate}"></td>
                 <td th:text="${a.type}"></td>
-                <td th:text="${a.patientId}"></td>
+                <td th:text="${#strings.isEmpty(a.patientName) ? '—' : a.patientName}"></td>
+                <td th:text="${#strings.isEmpty(a.doctorName) ? '—' : a.doctorName}"></td>
             </tr>
             </tbody>
         </table>

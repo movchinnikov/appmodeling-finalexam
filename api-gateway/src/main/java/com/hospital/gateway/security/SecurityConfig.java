@@ -43,8 +43,9 @@ public class SecurityConfig {
                                         .hasRole("ADMIN")
                                         .requestMatchers("/doctor/**")
                                         .hasAnyRole("DOCTOR", "ADMIN")
+                                        // ADMIN included so demos/support match /doctor/** (DOCTOR + ADMIN).
                                         .requestMatchers("/patient/**")
-                                        .hasRole("PATIENT")
+                                        .hasAnyRole("PATIENT", "ADMIN")
                                         .anyRequest()
                                         .authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

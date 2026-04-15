@@ -6,7 +6,7 @@ import lombok.Builder;
 import lombok.Value;
 
 @Value
-@Builder
+@Builder(toBuilder = true)
 public class AppointmentResponse {
     UUID id;
     String number;
@@ -16,4 +16,8 @@ public class AppointmentResponse {
     UUID patientId;
     UUID doctorId;
     UUID procedureId;
+    /** From scheduling.patients (name or email); for UI. */
+    String patientName;
+    /** Resolved from clinical-service for UI; may be null if clinical is unreachable. */
+    String doctorName;
 }

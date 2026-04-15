@@ -55,7 +55,7 @@ public class AuthController {
             req.setPassword(password);
             LoginResponse login = iamRemoteClient.register(req);
             writeAuthCookie(response, login.getAccessToken());
-            return "redirect:/patient";
+            return redirectForRole(login.getRole());
         } catch (Exception ex) {
             model.addAttribute("error", ex.getMessage());
             return "register";

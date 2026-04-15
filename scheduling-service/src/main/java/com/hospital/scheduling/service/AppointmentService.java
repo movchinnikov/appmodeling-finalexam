@@ -9,7 +9,9 @@ import com.hospital.scheduling.integration.ClinicalDoctorClient;
 import com.hospital.scheduling.repo.AppointmentRepository;
 import com.hospital.scheduling.repo.PatientRepository;
 import com.hospital.scheduling.security.SecurityRoles;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -32,23 +34,29 @@ public class AppointmentService {
         UUID iamUserId = UUID.fromString(authentication.getName());
         return switch (role) {
             case "ADMIN" ->
-                    appointmentRepository.findAllByOrderByAppointmentDateDesc().stream()
-                            .map(AppointmentMapper::toResponse)
-                            .collect(Collectors.toList());
+                    withDoctorNames(
+                            appointmentRepository.findAllByOrderByAppointmentDateDesc().stream()
+                                    .map(AppointmentMapper::toResponse)
+                                    .collect(Collectors.toList()),
+                            authorizationHeader);
             case "PATIENT" -> {
                 Patient patient =
                         patientRepository
                                 .findByIamUserId(iamUserId)
                                 .orElseThrow(() -> new ResourceNotFoundException("Patient profile not found"));
-                yield appointmentRepository.findByPatient_IdOrderByAppointmentDateDesc(patient.getId()).stream()
-                        .map(AppointmentMapper::toResponse)
-                        .collect(Collectors.toList());
+                yield withDoctorNames(
+                        appointmentRepository.findByPatient_IdOrderByAppointmentDateDesc(patient.getId()).stream()
+                                .map(AppointmentMapper::toResponse)
+                                .collect(Collectors.toList()),
+                        authorizationHeader);
             }
             case "DOCTOR" -> {
                 UUID doctorId = clinicalDoctorClient.resolveDoctorId(iamUserId, authorizationHeader);
-                yield appointmentRepository.findByDoctorIdOrderByAppointmentDateDesc(doctorId).stream()
-                        .map(AppointmentMapper::toResponse)
-                        .collect(Collectors.toList());
+                yield withDoctorNames(
+                        appointmentRepository.findByDoctorIdOrderByAppointmentDateDesc(doctorId).stream()
+                                .map(AppointmentMapper::toResponse)
+                                .collect(Collectors.toList()),
+                        authorizationHeader);
             }
             default -> throw new AccessDeniedException("Unsupported role for appointments");
         };
@@ -57,7 +65,7 @@ public class AppointmentService {
     public AppointmentResponse get(UUID id, Authentication authentication, String authorizationHeader) {
         Appointment appointment = appointmentRepository.findById(id).orElseThrow(() -> notFound(id));
         assertCanView(appointment, authentication, authorizationHeader);
-        return AppointmentMapper.toResponse(appointment);
+        return withDoctorName(AppointmentMapper.toResponse(appointment), authorizationHeader);
     }
 
     @Transactional
@@ -91,7 +99,7 @@ public class AppointmentService {
                         .build();
         appointmentRepository.save(appointment);
         schedulingEvents.appointmentSaved(appointment);
-        return AppointmentMapper.toResponse(appointment);
+        return withDoctorName(AppointmentMapper.toResponse(appointment), authorizationHeader);
     }
 
     @Transactional
@@ -113,7 +121,7 @@ public class AppointmentService {
         existing.setDescription(request.getDescription());
         existing.setAppointmentDate(request.getAppointmentDate());
         schedulingEvents.appointmentSaved(existing);
-        return AppointmentMapper.toResponse(existing);
+        return withDoctorName(AppointmentMapper.toResponse(existing), authorizationHeader);
     }
 
     @Transactional
@@ -184,5 +192,30 @@ public class AppointmentService {
 
     private ResourceNotFoundException notFound(UUID id) {
         return new ResourceNotFoundException("Appointment not found: " + id);
+    }
+
+    private List<AppointmentResponse> withDoctorNames(
+            List<AppointmentResponse> rows, String authorizationHeader) {
+        Map<UUID, String> cache = new HashMap<>();
+        return rows.stream()
+                .map(
+                        r -> {
+                            UUID did = r.getDoctorId();
+                            String name =
+                                    cache.computeIfAbsent(
+                                            did,
+                                            id -> clinicalDoctorClient
+                                                    .findDoctorName(id, authorizationHeader)
+                                                    .orElse(""));
+                            if (name.isEmpty()) {
+                                return r;
+                            }
+                            return r.toBuilder().doctorName(name).build();
+                        })
+                .collect(Collectors.toList());
+    }
+
+    private AppointmentResponse withDoctorName(AppointmentResponse r, String authorizationHeader) {
+        return withDoctorNames(List.of(r), authorizationHeader).get(0);
     }
 }

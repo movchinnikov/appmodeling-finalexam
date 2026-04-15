@@ -7,12 +7,20 @@ __MACOSX/
 .idea/
 *.iml
 out/
+.idea_modules/
 
 # Eclipse
 .classpath
 .project
 .settings/
 bin/
+
+# IDEA / Eclipse / OS misc
+.metadata/
+.recommenders/
+.factorypath
+.apt_generated/
+.sts4-cache/
 
 # Gradle
 build/

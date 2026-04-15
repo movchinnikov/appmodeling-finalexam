@@ -2,6 +2,7 @@ package com.hospital.scheduling.integration;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.hospital.scheduling.config.ClinicalProperties;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.Data;
 import org.springframework.http.HttpEntity;
@@ -41,9 +42,37 @@ public class ClinicalDoctorClient {
         return body.getId();
     }
 
+    /** GET /api/v1/doctors/{id} (authenticated). Used to show doctor names on appointments. */
+    public Optional<String> findDoctorName(UUID doctorId, String authorizationHeader) {
+        String url = clinicalProperties.getBaseUrl() + "/api/v1/doctors/" + doctorId;
+        HttpHeaders headers = new HttpHeaders();
+        if (authorizationHeader != null) {
+            headers.set(HttpHeaders.AUTHORIZATION, authorizationHeader);
+        }
+        HttpEntity<Void> entity = new HttpEntity<>(headers);
+        try {
+            ResponseEntity<DoctorSummary> response =
+                    restTemplate.exchange(url, HttpMethod.GET, entity, DoctorSummary.class);
+            DoctorSummary body = response.getBody();
+            if (body == null || body.getName() == null || body.getName().isBlank()) {
+                return Optional.empty();
+            }
+            return Optional.of(body.getName());
+        } catch (Exception ignored) {
+            return Optional.empty();
+        }
+    }
+
     @Data
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class DoctorRef {
         private UUID id;
+    }
+
+    @Data
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public static class DoctorSummary {
+        private UUID id;
+        private String name;
     }
 }

@@ -1,0 +1,45 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+
+title Book appointment - Sequence
+
+actor Patient
+participant "API Gateway\n(Thymeleaf UI)" as Gateway
+participant "IAM Service" as IAM
+participant "Scheduling Service" as Scheduling
+participant "Clinical Service" as Clinical
+participant "scheduling_db" as SDB
+participant "Kafka" as Kafka
+
+== Authentication ==
+Patient -> Gateway : POST /login (email, password)
+Gateway -> IAM : POST /api/v1/auth/login
+IAM --> Gateway : JWT (role=PATIENT)
+Gateway --> Patient : Set-Cookie hospital_token=JWT
+
+note over IAM,Scheduling
+Async provisioning: IAM publishes iam.user.events; Scheduling consumes it and creates a Patient row.
+end note
+IAM -> Kafka : iam.user.events (USER_CREATED)
+Kafka -> Scheduling : consume USER_CREATED
+Scheduling -> SDB : INSERT patients (iam_user_id, email, name)
+
+== Booking ==
+Patient -> Gateway : POST /patient/appointments (form)
+Gateway -> Scheduling : POST /api/v1/appointments (Bearer JWT)
+Scheduling -> SDB : INSERT appointments
+Scheduling --> Gateway : AppointmentResponse
+Gateway --> Patient : 302 redirect /patient
+
+== Display "My appointments" ==
+Patient -> Gateway : GET /patient
+Gateway -> Scheduling : GET /api/v1/appointments (Bearer JWT)
+Scheduling -> Clinical : GET /api/v1/doctors/{id}\n(Bearer JWT)
+Clinical --> Scheduling : DoctorResponse(name)
+Scheduling --> Gateway : AppointmentResponse(doctorName, patientName)
+Gateway --> Patient : HTML table
+@enduml
+

@@ -65,7 +65,9 @@ public class CatalogGraphqlController {
                 r.getAppointmentDate().toString(),
                 r.getDescription(),
                 r.getPatientId().toString(),
+                r.getPatientName(),
                 r.getDoctorId().toString(),
+                r.getDoctorName(),
                 r.getProcedureId() != null ? r.getProcedureId().toString() : null);
     }
 
@@ -86,6 +88,8 @@ public class CatalogGraphqlController {
             String appointmentDate,
             String description,
             String patientId,
+            String patientName,
             String doctorId,
+            String doctorName,
             String procedureId) {}
 }

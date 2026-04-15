@@ -1,0 +1,56 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+
+title Hospital Management System - Component Diagram
+
+actor Guest
+actor Patient
+actor Doctor
+actor Admin
+
+rectangle "API Gateway\n(Spring Boot, Thymeleaf, GraphQL)" as Gateway
+
+rectangle "IAM Service\n(Auth, Users, Roles, JWT)" as IAM
+database "iam_db\n(PostgreSQL)" as IAMDB
+
+rectangle "Clinical Service\n(Doctors, Hospitals, Procedures)" as Clinical
+database "clinical_db\n(PostgreSQL)" as ClinicalDB
+
+rectangle "Scheduling Service\n(Patients, Appointments)\n+ Outbox Publisher\n+ Kafka consumers" as Scheduling
+database "scheduling_db\n(PostgreSQL)" as SchedulingDB
+
+queue "Kafka" as Kafka
+
+Guest --> Gateway : browse doctors (UI)
+Patient --> Gateway : book appointment (UI)
+Doctor --> Gateway : view appointments (UI)
+Admin --> Gateway : provision doctor (UI)
+
+Gateway --> IAM : REST (login/register/admin)
+Gateway --> Clinical : REST (catalog)
+Gateway --> Scheduling : REST (patients/appointments)
+
+IAM --> IAMDB
+Clinical --> ClinicalDB
+Scheduling --> SchedulingDB
+
+IAM --> Kafka : iam.user.events\n(outbox publish)
+Kafka --> Scheduling : iam.user.events\n(consumer: patient provisioning)
+
+Clinical --> Kafka : clinical.catalog.events\n(outbox publish)
+Kafka --> Scheduling : clinical.catalog.events\n(demo consumer)
+
+Scheduling --> Kafka : scheduling.appointment.events\n(outbox publish)
+Kafka --> Clinical : scheduling.appointment.events\n(demo consumer)
+
+Scheduling --> Clinical : REST (resolve doctorId/name)
+
+note bottom of Gateway
+- JWT stored in HTTP-only cookie on UI login
+- Service-to-service calls use Bearer token
+end note
+@enduml
+

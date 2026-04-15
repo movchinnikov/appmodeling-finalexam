@@ -33,17 +33,19 @@ build_stack_images() {
 }
 
 # True when all four locally built service images already exist (compose default names: <project>-<service>).
+# Uses a heredoc (not bash process substitution) so `sh run.sh` on Linux dash does not choke on `< <(...)`.
 app_stack_images_exist() {
-  local imgs=()
-  local line
-  while IFS= read -r line || [[ -n "${line}" ]]; do
-    [[ -n "${line}" ]] && imgs+=("${line}")
-  done < <(compose config --images 2>/dev/null | grep -E -- '-(iam-service|clinical-service|scheduling-service|api-gateway)$' || true)
-  [[ "${#imgs[@]}" -eq 4 ]] || return 1
-  local img
-  for img in "${imgs[@]}"; do
+  local list n img
+  list=$(compose config --images 2>/dev/null | grep -E -- '-(iam-service|clinical-service|scheduling-service|api-gateway)$' || true)
+  n=0
+  while IFS= read -r img; do
+    [[ -z "${img}" ]] && continue
+    n=$((n + 1))
     docker image inspect "${img}" >/dev/null 2>&1 || return 1
-  done
+  done <<EOF
+${list}
+EOF
+  [[ "${n}" -eq 4 ]] || return 1
   return 0
 }
 

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hospital Management System - Presentation</title>
+    <link rel="stylesheet" href="./presentation.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar__left">
+        <div class="brand">Hospital Management System</div>
+        <div class="subtitle">Microservices · Spring Boot · Kafka · GraphQL · Docker</div>
+      </div>
+      <div class="topbar__right">
+        <a class="link" href="../README.md">README</a>
+        <a class="link" href="../docker-compose.yml">docker-compose.yml</a>
+      </div>
+    </header>
+
+    <main class="deck">
+      <section class="slide">
+        <div class="slide__header">
+          <h1>Hospital Management System</h1>
+          <p class="muted">
+            A multi-module Spring Boot microservices system with an API Gateway UI.
+          </p>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <h2>Goals</h2>
+            <ul>
+              <li>Separate domains into services (IAM, Clinical, Scheduling)</li>
+              <li>Single user-facing entrypoint (Gateway UI + GraphQL)</li>
+              <li>Async integration via Kafka + transactional outbox</li>
+              <li>Repeatable local setup via Docker Compose + Flyway</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h2>Tech stack</h2>
+            <ul>
+              <li>Java 17, Spring Boot 3.2, Spring Security (JWT)</li>
+              <li>Thymeleaf UI + Spring GraphQL (GraphiQL)</li>
+              <li>PostgreSQL per service + Flyway migrations</li>
+              <li>Kafka (topics per bounded context) + outbox publisher</li>
+              <li>Docker Compose for local orchestration</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="slide__header">
+          <h1>Services & responsibilities</h1>
+          <p class="muted">Clear bounded contexts with private databases.</p>
+        </div>
+
+        <div class="card">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>Responsibility</th>
+                <th>Storage</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>api-gateway</b></td>
+                <td>UI (Thymeleaf), GraphQL queries, REST aggregation</td>
+                <td>Stateless</td>
+              </tr>
+              <tr>
+                <td><b>iam-service</b></td>
+                <td>Login/register, JWT issuing, users/roles, admin bootstrap</td>
+                <td><code>iam_db</code></td>
+              </tr>
+              <tr>
+                <td><b>clinical-service</b></td>
+                <td>Doctor profiles, hospitals, procedures, public catalog</td>
+                <td><code>clinical_db</code></td>
+              </tr>
+              <tr>
+                <td><b>scheduling-service</b></td>
+                <td>Patient profiles, appointments, access rules, outbox publisher</td>
+                <td><code>scheduling_db</code></td>
+              </tr>
+              <tr>
+                <td><b>Kafka</b></td>
+                <td>Asynchronous events between bounded contexts</td>
+                <td>Topics</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note">
+          Ports (host): Gateway 9080, IAM 9081, Clinical 9082, Scheduling 9083, Postgres 35432, Kafka 39192.
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="slide__header">
+          <h1>Component diagram (PlantUML)</h1>
+          <p class="muted">Rendered via Kroki from <code>presentation/component_diagram.puml</code>.</p>
+        </div>
+
+        <div class="card diagram">
+          <img
+            alt="Component diagram"
+            src="https://kroki.io/plantuml/svg/eNqVVU1z2jAQvetX7OQUpnzcc-iEkDahbVoayPSSmc5iL7YGWetKMpR_3xW2wZB00p4s5LfvPe0-i2sf0IWqMMqvtS3RYQEFW05yxwVBcBV13vgcU95qm8EKje--WWKyzhxXNp2wYQfbXIfu-5RWWJnwkW34ikI8dhqNUkEHQ3DPvtQBDTygxYwKsgHmOx-ogAFMuCjZxq1bjZlwKYVJEIm7inxo1jMMWiDNr1uOj-bHOC20VcpREtBmonYxnk3hDgNtcfdsL-eliwe6YQ59WOS7ggzhqg93Dsv8-5feBaBv4Sc00_EDzMltdEJCM65C3ocnT8734ZENyePTj0VdLlCVYsAleinUWPxMl1IzYx8yR_NWRWC3NycaE6OtTqQzR6H6cMLedk2WM8cJpZUjXxO1ZR3RpNl6XbktOJOfJ7nQmtifo4Gm1yI7LkvWNsR5-d6zfQffqrDk3zCrlkb7nFzc-4yrNULC1leFNGcvd-TtOPSHzdc9Houiy18VVVK0Z9-_3q-U2qcCBoP37czgCpaOt6KQ1p2Dy6dpTzWnOEcyrwGPx6qxdcvPoBtN2y604d3H7QxaOt5or9k2FmqkagERHMN0BY8f5gu4NJxpO3KUafkE3AgjY-8EfYhFW5JIF6XsFNWZXosrm9mNusbFSpRvbEhzD_RdLdnvEJ7yx4G0FPW8r0BSPqzkcxjSJorIQLlOR1mno6dq5AunLwvb8Egnm6kdOiolYv_EcGugTfywac5_G_k7QUoFHyIt-meNaR0cEz3s9PtffHQG_BbJG15eREUuCTab9muYpiMr97HUWQ4k-Q-BC-DV4cYbxFsMvEApBUn2_WIxG7A1O9HktSaQVD9NYZ9ZATfXxCDwwNdLEHHjQSYKN4SOHARek1VkU4ia6lpW8Q9I_QHYhz_E"
+          />
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="slide__header">
+          <h1>Sequence diagram (PlantUML)</h1>
+          <p class="muted">Booking flow + async provisioning (Kroki render).</p>
+        </div>
+
+        <div class="card diagram">
+          <img
+            alt="Sequence diagram"
+            src="https://kroki.io/plantuml/svg/eNqVlE1v2kAQhu_7K0Y5gQShHzcqopiPprQNRcFRL5XQYA_xivWuu7sGoar_vWMTE2_URMoNdp55Z-Yd7147j9aXuRJuJ3WBFnPIjTZJZk1O4G1JrYjLMDUHqR9gi8q1IxtMdg_WlDqdGGUsHDLp2_GUtlgq_9lov0AWjqxEJYSXXhGMjdkBFoWR2uekPfRhRb9L0gkJgYlnvSV6yRHBal4mskCmLqLlHG7Q0wGPv3Qnzo45KcIt3M-7F4CuiYVJ8-iW1e1eJlRD_D8EVklGaamqKdvc03GIT_hIJqgCuDkMUXeWWKebk-h0HCLfcLvDOlT_EmI0gqj0Gc_Oel4aDaOReHQD-lfNjDCE5Y9VDANlHqSGDuUoVQ8KdO5gbNoVDccplQMNjoUc7N8PkEucUkUV7QfCX3_G0LFG0WgZxfPZIm6pMdg0M2QHfH_Cu5QEmXGF9KjW3uxIj1hCCG08gdmTrTrotfyM3FEnUFizl44n5KNh3WRRbpR0GTmQmF-Wjuwl7bmU-9TaBiRGuzKvIA-oU0gscXcO8NyZNYdLQRyqOjgNeHXyl5t-Jg2d-9Xsbj25m0XxbNoVJ4z5VsVhUxParGgRFT8dMzhfMBHzHupOWJ3Lratya5n24HFLmm9Et151dROq_Nd3_Kg2aF0ZVt4amwd7DjoO1x0kjgktL4V31H1thnZSwAUdRk_UHbmCfaIXvpaP7z6ApVRaSvx5ptqFqXSFYv7i9hhUvXjRl5vZky0vWlBDb3TgfLvD9NRUr5Ib_JHpX3562vnnjP7z-tM6qXGlc9r6W4zsnMpWD2iv-aQWtcr_Hf4S334HjxtF4po__-qVF_8AgvMDww=="
+          />
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="slide__header">
+          <h1>UI screenshots</h1>
+          <p class="muted">Thymeleaf UI in the API Gateway.</p>
+        </div>
+
+        <div class="gallery">
+          <figure class="shot">
+            <img src="./login.png" alt="Login page" />
+            <figcaption>Login (admin demo user shown).</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="./register.png" alt="Patient registration page" />
+            <figcaption>Patient registration.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="./public_doctors.png" alt="Public doctors catalog" />
+            <figcaption>Public catalog of doctors (guest).</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="./admin_home.png" alt="Admin landing" />
+            <figcaption>Admin: entrypoint to provisioning.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="./admin_create_doctor.png" alt="Admin create doctor" />
+            <figcaption>Admin: create doctor (IAM user + clinical profile).</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="./patient_portal.png" alt="Patient booking form" />
+            <figcaption>Patient portal: book appointment.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="./appointments_table.png" alt="Appointments table with names" />
+            <figcaption>Appointments list shows patient and doctor display names.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="slide__header">
+          <h1>How to run</h1>
+          <p class="muted">Local orchestration with Docker Compose.</p>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <h2>Start</h2>
+            <pre class="code">chmod +x ./run.sh
+./run.sh</pre>
+            <div class="muted">UI: <code>http://localhost:9080</code> · GraphiQL: <code>/graphiql</code></div>
+          </div>
+          <div class="card">
+            <h2>Default admin</h2>
+            <pre class="code">admin@hospital.local
+admin</pre>
+            <div class="muted">Created on first IAM startup.</div>
+          </div>
+        </div>
+
+        <div class="note">
+          Diagrams are stored as PlantUML sources:
+          <code>presentation/component_diagram.puml</code> and <code>presentation/sequence_diagram.puml</code>.
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div>Slides: <code>presentation/index.html</code></div>
+      <div class="muted">Tip: open this file in a browser.</div>
+    </footer>
+  </body>
+</html>
+

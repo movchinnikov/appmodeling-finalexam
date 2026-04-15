@@ -104,6 +104,10 @@ Set collection variables `baseUrl` / `token` where applicable. Login via IAM, co
 
 Scheduling consumes `iam.user.events` to provision **patient** rows when a `PATIENT` user is created in IAM.
 
+Demo consumers:
+- Scheduling also consumes `clinical.catalog.events` (logs payload; placeholder for future caching).
+- Clinical also consumes `scheduling.appointment.events` (logs payload; placeholder for future analytics/dashboard).
+
 ## Role behaviour (summary)
 
 - **Guest**: public doctor list on `/` (gateway) and public REST under clinical `/api/v1/public/*`.

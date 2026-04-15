@@ -60,6 +60,7 @@ public class PatientService {
                 Patient.builder()
                         .id(UUID.randomUUID())
                         .iamUserId(iamUserId)
+                        .name(displayNameFromEmail(email))
                         .email(email)
                         .username(usernameFromEmail(email))
                         .build();
@@ -106,6 +107,18 @@ public class PatientService {
             return email;
         }
         return email.substring(0, email.indexOf('@'));
+    }
+
+    /** Human-readable label when no profile name is set yet (appointments UI, lists). */
+    private String displayNameFromEmail(String email) {
+        if (email == null || email.isBlank()) {
+            return null;
+        }
+        int at = email.indexOf('@');
+        if (at <= 0) {
+            return email.trim();
+        }
+        return email.substring(0, at).trim();
     }
 
     private ResourceNotFoundException notFound(UUID id) {

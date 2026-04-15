@@ -6,7 +6,10 @@ import com.hospital.gateway.remote.dto.AppointmentResponse;
 import com.hospital.gateway.remote.dto.PatientResponse;
 import com.hospital.gateway.security.CurrentUser;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -27,10 +30,17 @@ public class DoctorPortalController {
     public String home(Model model) {
         String token = CurrentUser.requireToken();
         List<AppointmentResponse> appointments = schedulingRemoteClient.listAppointments(token);
+        if (appointments == null) {
+            appointments = new ArrayList<>();
+        } else {
+            appointments = new ArrayList<>(appointments);
+        }
         List<PatientResponse> patients = schedulingRemoteClient.listPatients(token);
         var doctors = schedulingRemoteClient.listDoctorsForBooking(token);
         var procedures = schedulingRemoteClient.listProceduresForBooking(token);
-        model.addAttribute("appointments", appointments != null ? appointments : List.of());
+        AppointmentViewHelper.enrichForDoctorPortal(appointments, patients, doctors);
+        fillMissingPatientLabels(appointments, token);
+        model.addAttribute("appointments", appointments);
         model.addAttribute("patients", patients != null ? patients : List.of());
         model.addAttribute("doctors", doctors != null ? doctors : List.of());
         model.addAttribute("procedures", procedures != null ? procedures : List.of());
@@ -57,5 +67,46 @@ public class DoctorPortalController {
         req.setAppointmentDate(Instant.parse(appointmentDate));
         schedulingRemoteClient.createAppointment(req, token);
         return "redirect:/doctor";
+    }
+
+    /** When patientName is still empty, load each patient once from scheduling (GET /patients/{id}). */
+    private void fillMissingPatientLabels(List<AppointmentResponse> appointments, String token) {
+        if (appointments == null || appointments.isEmpty()) {
+            return;
+        }
+        Map<UUID, String> cache = new HashMap<>();
+        for (AppointmentResponse a : appointments) {
+            if (a.getPatientId() == null) {
+                continue;
+            }
+            if (a.getPatientName() != null && !a.getPatientName().isBlank()) {
+                continue;
+            }
+            UUID pid = a.getPatientId();
+            if (!cache.containsKey(pid)) {
+                String label = "";
+                PatientResponse p = schedulingRemoteClient.getPatient(pid, token);
+                if (p != null) {
+                    label = firstNonBlank(p.getName(), p.getEmail(), p.getUsername(), p.getMobile());
+                    if (label == null) {
+                        label = "";
+                    }
+                }
+                cache.put(pid, label);
+            }
+            String resolved = cache.get(pid);
+            if (resolved != null && !resolved.isBlank()) {
+                a.setPatientName(resolved);
+            }
+        }
+    }
+
+    private static String firstNonBlank(String... parts) {
+        for (String s : parts) {
+            if (s != null && !s.isBlank()) {
+                return s;
+            }
+        }
+        return null;
     }
 }

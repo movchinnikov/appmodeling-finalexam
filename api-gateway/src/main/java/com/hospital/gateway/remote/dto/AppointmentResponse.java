@@ -15,4 +15,6 @@ public class AppointmentResponse {
     private UUID patientId;
     private UUID doctorId;
     private UUID procedureId;
+    private String patientName;
+    private String doctorName;
 }

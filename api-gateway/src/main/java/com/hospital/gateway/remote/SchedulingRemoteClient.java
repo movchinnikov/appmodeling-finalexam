@@ -8,6 +8,7 @@ import com.hospital.gateway.remote.dto.PatientResponse;
 import com.hospital.gateway.remote.dto.ProcedureResponse;
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
@@ -15,6 +16,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
 @Component
@@ -70,6 +72,23 @@ public class SchedulingRemoteClient {
                         entity,
                         PatientResponse.class)
                 .getBody();
+    }
+
+    /** Used to resolve patient display name for doctor appointment tables when list cache misses. */
+    public PatientResponse getPatient(UUID id, String bearerToken) {
+        HttpHeaders headers = authHeaders(bearerToken);
+        HttpEntity<Void> entity = new HttpEntity<>(headers);
+        try {
+            return restTemplate
+                    .exchange(
+                            serviceUrlsProperties.getSchedulingUrl() + "/api/v1/patients/" + id,
+                            HttpMethod.GET,
+                            entity,
+                            PatientResponse.class)
+                    .getBody();
+        } catch (RestClientException e) {
+            return null;
+        }
     }
 
     private HttpHeaders authHeaders(String bearerToken) {

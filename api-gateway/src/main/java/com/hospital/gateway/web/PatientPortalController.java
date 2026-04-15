@@ -9,6 +9,7 @@ import com.hospital.gateway.remote.dto.ProcedureResponse;
 import com.hospital.gateway.security.CurrentUser;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -29,9 +30,14 @@ public class PatientPortalController {
     public String home(Model model) {
         String token = CurrentUser.requireToken();
         List<AppointmentResponse> appointments = schedulingRemoteClient.listAppointments(token);
-        model.addAttribute("appointments", appointments != null ? appointments : List.of());
+        if (appointments == null) {
+            appointments = new ArrayList<>();
+        } else {
+            appointments = new ArrayList<>(appointments);
+        }
+        PatientResponse me = null;
         try {
-            PatientResponse me = schedulingRemoteClient.patientMe(token);
+            me = schedulingRemoteClient.patientMe(token);
             model.addAttribute("patient", me);
         } catch (Exception ex) {
             model.addAttribute(
@@ -43,6 +49,8 @@ public class PatientPortalController {
         }
         List<DoctorResponse> doctors = schedulingRemoteClient.listDoctorsForBooking(token);
         List<ProcedureResponse> procedures = schedulingRemoteClient.listProceduresForBooking(token);
+        AppointmentViewHelper.enrichForPatientPortal(appointments, doctors, me);
+        model.addAttribute("appointments", appointments);
         model.addAttribute("doctors", doctors != null ? doctors : List.of());
         model.addAttribute("procedures", procedures != null ? procedures : List.of());
         return "patient/home";

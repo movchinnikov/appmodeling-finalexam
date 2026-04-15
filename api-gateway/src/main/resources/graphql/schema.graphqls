@@ -21,7 +21,9 @@ type Appointment {
     appointmentDate: String!
     description: String
     patientId: ID!
+    patientName: String
     doctorId: ID!
+    doctorName: String
     procedureId: ID
 }
 
