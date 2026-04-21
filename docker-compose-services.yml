@@ -1,0 +1,62 @@
+services:
+  iam-service:
+    build:
+      context: .
+      dockerfile: docker/iam-service/Dockerfile
+    environment:
+      SERVER_PORT: 8081
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: iam_db
+      DB_USER: hospital
+      DB_PASSWORD: hospital
+      KAFKA_BOOTSTRAP: kafka:9092
+      JWT_SECRET: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+    ports:
+      - "9081:8081"
+
+  clinical-service:
+    build:
+      context: .
+      dockerfile: docker/clinical-service/Dockerfile
+    environment:
+      SERVER_PORT: 8082
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: clinical_db
+      DB_USER: hospital
+      DB_PASSWORD: hospital
+      KAFKA_BOOTSTRAP: kafka:9092
+      JWT_SECRET: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+    ports:
+      - "9082:8082"
+
+  scheduling-service:
+    build:
+      context: .
+      dockerfile: docker/scheduling-service/Dockerfile
+    environment:
+      SERVER_PORT: 8083
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: scheduling_db
+      DB_USER: hospital
+      DB_PASSWORD: hospital
+      KAFKA_BOOTSTRAP: kafka:9092
+      JWT_SECRET: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      CLINICAL_BASE_URL: http://clinical-service:8082
+    ports:
+      - "9083:8083"
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: docker/api-gateway/Dockerfile
+    environment:
+      SERVER_PORT: 8080
+      JWT_SECRET: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      IAM_BASE_URL: http://iam-service:8081
+      CLINICAL_BASE_URL: http://clinical-service:8082
+      SCHEDULING_BASE_URL: http://scheduling-service:8083
+    ports:
+      - "9080:8080"

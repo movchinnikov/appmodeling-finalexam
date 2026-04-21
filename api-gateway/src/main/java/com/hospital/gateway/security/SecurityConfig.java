@@ -48,7 +48,8 @@ public class SecurityConfig {
                                         .hasAnyRole("PATIENT", "ADMIN")
                                         .anyRequest()
                                         .authenticated())
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .headers(headers -> headers.frameOptions(frame -> frame.disable()));
         return http.build();
     }
 }

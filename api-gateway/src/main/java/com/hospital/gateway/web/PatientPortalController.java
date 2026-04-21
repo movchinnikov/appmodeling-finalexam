@@ -29,27 +29,25 @@ public class PatientPortalController {
     @GetMapping
     public String home(Model model) {
         String token = CurrentUser.requireToken();
-        List<AppointmentResponse> appointments = schedulingRemoteClient.listAppointments(token);
-        if (appointments == null) {
-            appointments = new ArrayList<>();
-        } else {
-            appointments = new ArrayList<>(appointments);
-        }
+        List<AppointmentResponse> appointments = new ArrayList<>();
         PatientResponse me = null;
         try {
             me = schedulingRemoteClient.patientMe(token);
             model.addAttribute("patient", me);
+            
+            List<AppointmentResponse> remoteApps = schedulingRemoteClient.listAppointments(token);
+            if (remoteApps != null) {
+                appointments.addAll(remoteApps);
+            }
         } catch (Exception ex) {
-            model.addAttribute(
-                    "patient",
-                    null);
-            model.addAttribute(
-                    "error",
-                    "Patient profile is still provisioning from IAM/Kafka. Wait a few seconds and refresh.");
+            model.addAttribute("patient", null);
+            model.addAttribute("error", "Patient profile is still provisioning from IAM/Kafka. Wait a few seconds and refresh.");
         }
+        
         List<DoctorResponse> doctors = schedulingRemoteClient.listDoctorsForBooking(token);
         List<ProcedureResponse> procedures = schedulingRemoteClient.listProceduresForBooking(token);
         AppointmentViewHelper.enrichForPatientPortal(appointments, doctors, me);
+        
         model.addAttribute("appointments", appointments);
         model.addAttribute("doctors", doctors != null ? doctors : List.of());
         model.addAttribute("procedures", procedures != null ? procedures : List.of());

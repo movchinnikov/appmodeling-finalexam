@@ -30,10 +30,15 @@ public class AuthController {
 
     @PostMapping("/login")
     public String loginSubmit(
-            @RequestParam String email, @RequestParam String password, HttpServletResponse response) {
-        LoginResponse login = iamRemoteClient.login(new LoginRequest(email, password));
-        writeAuthCookie(response, login.getAccessToken());
-        return redirectForRole(login.getRole());
+            @RequestParam String email, @RequestParam String password, HttpServletResponse response, Model model) {
+        try {
+            LoginResponse login = iamRemoteClient.login(new LoginRequest(email, password));
+            writeAuthCookie(response, login.getAccessToken());
+            return redirectForRole(login.getRole());
+        } catch (Exception ex) {
+            model.addAttribute("error", "Invalid email or password");
+            return "login";
+        }
     }
 
     @GetMapping("/register")
